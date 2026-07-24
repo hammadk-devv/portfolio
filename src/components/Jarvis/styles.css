@@ -1,0 +1,121 @@
+/* src/components/Jarvis/styles.css */
+/* Premium JARVIS assistant – custom styles that Tailwind can't express inline */
+
+/* ── Glow ring on avatar ─────────────────────────────────────────────── */
+.jarvis-glow-ring {
+  box-shadow:
+    0 0 0 1.5px rgba(95, 113, 97, 0.25),
+    0 0 16px 4px rgba(95, 113, 97, 0.12),
+    0 0 32px 8px rgba(95, 113, 97, 0.06);
+  transition: box-shadow 0.4s ease;
+}
+
+.jarvis-glow-ring:hover,
+.jarvis-glow-ring.active {
+  box-shadow:
+    0 0 0 1.5px rgba(95, 113, 97, 0.5),
+    0 0 20px 6px rgba(95, 113, 97, 0.22),
+    0 0 40px 12px rgba(95, 113, 97, 0.1);
+}
+
+/* ── HUD scan lines on avatar ────────────────────────────────────────── */
+.jarvis-hud-lines {
+  background-image: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 4px,
+    rgba(95, 113, 97, 0.04) 4px,
+    rgba(95, 113, 97, 0.04) 5px
+  );
+  pointer-events: none;
+}
+
+/* ── Eye glow ────────────────────────────────────────────────────────── */
+.jarvis-eye-glow {
+  filter: drop-shadow(0 0 4px rgba(95, 113, 97, 0.9));
+}
+
+/* ── Corner bracket decoration ───────────────────────────────────────── */
+.jarvis-bracket::before,
+.jarvis-bracket::after {
+  content: '';
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  border-color: rgba(95, 113, 97, 0.5);
+  border-style: solid;
+}
+.jarvis-bracket::before {
+  top: 0;
+  left: 0;
+  border-width: 1.5px 0 0 1.5px;
+  border-radius: 2px 0 0 0;
+}
+.jarvis-bracket::after {
+  bottom: 0;
+  right: 0;
+  border-width: 0 1.5px 1.5px 0;
+  border-radius: 0 0 2px 0;
+}
+
+/* ── Minimised pill ──────────────────────────────────────────────────── */
+.jarvis-pill {
+  box-shadow:
+    0 0 0 1px rgba(95, 113, 97, 0.3),
+    0 4px 16px -4px rgba(95, 113, 97, 0.3),
+    0 0 20px 2px rgba(95, 113, 97, 0.12);
+}
+
+/* ── Speech bubble tail ──────────────────────────────────────────────── */
+.jarvis-bubble-tail {
+  position: absolute;
+  bottom: -8px;
+  right: 24px;
+  width: 0;
+  height: 0;
+  border-left: 8px solid transparent;
+  border-right: 8px solid transparent;
+  border-top: 8px solid white;
+  filter: drop-shadow(0 2px 2px rgba(95, 113, 97, 0.1));
+}
+
+.dark .jarvis-bubble-tail {
+  border-top-color: #1a1f1a;
+}
+
+/* ── HUD arc – the decorative ring arc behind avatar ─────────────────── */
+@keyframes jarvis-arc-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+.jarvis-arc {
+  animation: jarvis-arc-spin 18s linear infinite;
+  transform-origin: center;
+}
+.jarvis-arc-reverse {
+  animation: jarvis-arc-spin 12s linear infinite reverse;
+  transform-origin: center;
+}
+
+/* ── Scan sweep (for scan animation) ────────────────────────────────── */
+@keyframes jarvis-scan {
+  0% {
+    transform: translateX(-6px);
+    opacity: 0.6;
+  }
+  50% {
+    transform: translateX(6px);
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(-6px);
+    opacity: 0.6;
+  }
+}
+.jarvis-scan-active .jarvis-eye-group {
+  animation: jarvis-scan 0.9s ease-in-out;
+}

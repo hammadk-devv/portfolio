@@ -1,0 +1,58 @@
+/* src/index.css - Tailwind CSS + Design System */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  * {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-ivory-50 text-gray-900 dark:bg-ivory-900 dark:text-gray-100 font-inter transition-colors duration-300;
+  }
+
+  ::selection {
+    @apply bg-sage-500 text-white;
+  }
+}
+
+@layer components {
+  /* ── Consistent Section Layout ────────────────────────────── */
+  .section-container {
+    @apply max-w-7xl mx-auto px-4 sm:px-6 lg:px-8;
+  }
+
+  .section-padding {
+    @apply py-14 lg:py-20;
+  }
+
+  /* ── Section Header Pattern ───────────────────────────────── */
+  .section-header {
+    @apply text-center mb-10 lg:mb-14;
+  }
+
+  .section-label {
+    @apply text-[10px] font-semibold text-sage-500 dark:text-[#a3b899] tracking-[0.25em] uppercase font-inter block mb-3;
+  }
+
+  .section-title {
+    @apply text-4xl md:text-5xl font-playfair font-normal leading-[1.1] text-gray-900 dark:text-white tracking-tight;
+  }
+
+  .section-title-accent {
+    @apply text-sage-600 dark:text-[#a3b899] italic font-medium;
+  }
+
+  .section-subtitle {
+    @apply text-sm text-gray-500 dark:text-gray-400 mt-4 max-w-lg mx-auto font-inter leading-relaxed;
+  }
+}
+
+@layer utilities {
+  /* ── GPU acceleration hint ────────────────────────────────── */
+  .gpu-accelerated {
+    will-change: transform;
+    transform: translateZ(0);
+  }
+}
