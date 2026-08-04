@@ -8,7 +8,7 @@ A modern, responsive, and production-ready portfolio showcasing my work as a Sof
 
 ## Live Demo
 
-**Portfolio:** https://hammaddkportfolio.vercel.app
+**Portfolio:** [https://hammaddkportfolio.vercel.app](https://hammad-portfolio-jade.vercel.app/)
 
 ---
 
