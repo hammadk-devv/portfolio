@@ -25,7 +25,7 @@ export const projects = [
       'Interactive dashboard with history tracking',
     ],
     github: 'https://github.com/hammadk-devv/texvision',
-    live: 'https://texvision-demo.vercel.app',
+    live: 'https://texvision.shop',
     image: '/projects/texvision.jpg',
   },
   {
