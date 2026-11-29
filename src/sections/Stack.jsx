@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
-import { disciplines, skills } from '../data/profile';
+import { disciplines } from '../data/profile';
 import SectionHead from '../components/SectionHead';
 import Reveal from '../components/Reveal';
 import SystemDiagram from './SystemDiagram';
+import Toolbox from './Toolbox';
 
 const Stack = () => {
   const [activeId, setActiveId] = useState(disciplines[0].id);
@@ -102,36 +103,7 @@ const Stack = () => {
         </div>
 
         {/* The complete toolbox, exactly as listed on the résumé. */}
-        <div className="mt-24 lg:mt-36">
-          <div className="flex flex-wrap items-end justify-between gap-6">
-            <h3 className="display text-[clamp(48px,6vw,96px)]">
-              Full <span className="serif-i text-ember">toolbox</span>
-            </h3>
-            <p className="label text-cream/45">fig. 02b — technical skills</p>
-          </div>
-          <dl className="mt-10 border-t border-cream/15">
-            {skills.map((g) => (
-              <div
-                key={g.group}
-                className="grid gap-3 border-b border-cream/15 py-5 md:grid-cols-12 md:gap-6"
-              >
-                <dt className="label pt-1.5 text-ember md:col-span-3">{g.group}</dt>
-                <dd className="md:col-span-9">
-                  <ul className="flex flex-wrap gap-x-2 gap-y-2">
-                    {g.items.map((t) => (
-                      <li
-                        key={t}
-                        className="rounded-full border border-cream/20 px-3.5 py-1.5 text-[14px] text-cream/85 transition-colors duration-300 hover:border-ember hover:text-ember"
-                      >
-                        {t}
-                      </li>
-                    ))}
-                  </ul>
-                </dd>
-              </div>
-            ))}
-          </dl>
-        </div>
+        <Toolbox />
       </div>
     </section>
   );
