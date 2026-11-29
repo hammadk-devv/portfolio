@@ -109,7 +109,7 @@ const Nav = () => {
         <nav
           aria-label="Primary"
           className={`pointer-events-auto hidden items-center gap-1 rounded-full p-1.5 transition-colors duration-500 lg:flex ${
-            overHero ? 'text-ink' : 'bg-ink text-cream'
+            overHero ? 'bg-cream text-ink' : 'bg-ink text-cream'
           }`}
         >
           {sections.map((s) => (

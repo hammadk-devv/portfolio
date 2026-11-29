@@ -37,6 +37,7 @@ const About = () => {
       <div className="sheet grain overflow-hidden bg-paper py-20 md:py-28 lg:py-36">
         <div className="wrap">
           <SectionHead n="01" title="About" />
+          <h2 className="sr-only">About Hammad</h2>
           <div className="mt-12 grid gap-14 lg:mt-20 lg:grid-cols-12">
             <p
               ref={para}

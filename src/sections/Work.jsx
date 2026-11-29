@@ -25,7 +25,7 @@ const Card = ({ p, wide }) => {
       ref={ref}
       data-inview={inView}
       aria-labelledby={`${p.id}-title`}
-      className={`group flex shrink-0 flex-col ${wide ? 'w-[calc(54svh*1.6)] max-w-[78vw]' : 'w-full'}`}
+      className={`group flex shrink-0 flex-col ${wide ? 'w-[calc(var(--cover-h)*1.6)] max-w-[78vw]' : 'w-full'}`}
     >
       <a
         href={p.live}
@@ -38,7 +38,7 @@ const Card = ({ p, wide }) => {
         <ProjectCover
           id={p.id}
           className={`block w-full transition-transform duration-[1.2s] ease-out group-hover:scale-[1.035] ${
-            wide ? 'h-[54svh]' : 'aspect-[16/10] h-auto'
+            wide ? 'h-[var(--cover-h)]' : 'aspect-[16/10] h-auto'
           }`}
         />
         <span className="label absolute right-4 top-4 flex items-center gap-2 rounded-full bg-cream px-3 py-1.5 text-ink transition-transform duration-500 ease-out group-hover:-translate-y-0.5">
@@ -93,9 +93,21 @@ const HorizontalReel = () => {
   const x = useTransform(smooth, (v) => -v * distance);
   const bar = useTransform(smooth, [0, 1], [0.04, 1]);
 
+  // Keyboard users: focusing a card that is translated off-screen scrolls the
+  // page to the point where the reel shows it.
+  const onFocus = (e) => {
+    const card = e.target.closest('article');
+    if (!card || !distance) return;
+    const offset = Math.min(Math.max(card.offsetLeft - window.innerWidth * 0.1, 0), distance);
+    const top = outer.current.getBoundingClientRect().top + window.scrollY;
+    // Deferred a frame so it runs after the browser's own focus scrolling.
+    requestAnimationFrame(() => window.scrollTo({ top: top + offset }));
+  };
+
   return (
-    <div ref={outer} style={{ height: `calc(100svh + ${distance}px)` }}>
-      <div className="sticky top-0 flex h-[100svh] flex-col justify-center overflow-hidden">
+    <div ref={outer} onFocus={onFocus} style={{ height: `calc(100svh + ${distance}px)` }}>
+      {/* Cover height leaves room for the caption and progress rail on short screens. */}
+      <div className="sticky top-0 flex h-[100svh] flex-col justify-center overflow-clip [--cover-h:min(54svh,calc(100svh-390px))]">
         <motion.div
           ref={track}
           style={{ x }}

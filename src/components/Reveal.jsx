@@ -19,7 +19,7 @@ const Reveal = ({ as = 'h2', lines, className = '', lineClassName = '' }) => {
         <span key={i} className={`block overflow-hidden pb-[0.06em] ${lineClassName}`}>
           <motion.span className="block" variants={lineReveal} custom={i}>
             {line}
-          </motion.span>
+          </motion.span>{' '}
         </span>
       ))}
     </Tag>

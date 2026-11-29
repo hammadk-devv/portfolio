@@ -221,7 +221,7 @@ const Hero = () => {
               Building <span className="italic">{person.company}</span>
             </p>
             <div className="label mt-4 flex justify-between border-t border-ink/10 pt-3 text-ink/60">
-              <span>Rawalpindi, PK</span>
+              <span>Rawalpindi</span>
               <time>{time} PKT</time>
             </div>
           </motion.div>
