@@ -1,0 +1,199 @@
+.system-instrument {
+  --signal: var(--ember);
+  width: 100%;
+  margin: 0;
+}
+
+.system-instrument > svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.system-instrument__scaffold {
+  fill: none;
+  stroke: var(--cream);
+  stroke-opacity: 0.13;
+  stroke-width: 0.7;
+}
+
+.system-instrument__scaffold text {
+  fill: var(--cream);
+  fill-opacity: 0.4;
+  stroke: none;
+  font:
+    9px 'JetBrains Mono',
+    monospace;
+  letter-spacing: 1px;
+}
+
+.system-instrument__wire,
+.system-instrument__signal {
+  fill: none;
+  stroke: var(--signal);
+  stroke-linecap: round;
+}
+
+.system-instrument__wire {
+  stroke-width: 1.25;
+}
+
+.system-instrument__domain {
+  stroke: var(--domain);
+  stroke-width: 0.8;
+  stroke-opacity: 0.45;
+  pointer-events: none;
+}
+
+.system-instrument__domain-inset {
+  fill: none;
+  stroke-opacity: 0.2;
+  stroke-width: 0.5;
+}
+.system-instrument__signal {
+  stroke-width: 3;
+  animation: system-transit 4s linear infinite;
+}
+
+.system-instrument[data-running='false'] .system-instrument__signal {
+  animation-play-state: paused;
+}
+
+.system-instrument__node {
+  cursor: pointer;
+  outline: none;
+}
+
+.system-instrument__hit {
+  fill: var(--ink-2);
+  fill-opacity: 0.01;
+  stroke: none;
+}
+
+.system-instrument__focus {
+  fill: none;
+  stroke: var(--node-color);
+  stroke-width: 0.8;
+  stroke-dasharray: 2 5;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+.system-instrument__node[data-selected='true'] .system-instrument__focus,
+.system-instrument__node:focus-visible .system-instrument__focus {
+  opacity: 0.8;
+}
+
+.system-instrument__node:focus-visible .system-instrument__focus {
+  stroke-width: 2;
+  stroke-dasharray: none;
+}
+
+.system-instrument__glyph {
+  fill: var(--ink-2);
+  stroke: var(--node-color);
+  stroke-width: 1.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.system-instrument__glyph ellipse,
+.system-instrument__glyph circle {
+  fill: none;
+}
+
+.system-instrument__index,
+.system-instrument__name {
+  fill: var(--cream);
+  font-family: 'JetBrains Mono', monospace;
+  pointer-events: none;
+}
+
+.system-instrument__index {
+  font-size: 9px;
+  fill-opacity: 0.4;
+}
+
+.system-instrument__name {
+  font-size: 14px;
+  letter-spacing: -0.3px;
+}
+
+.system-instrument__readout {
+  border-top: 1px solid rgb(var(--cream-rgb) / 0.15);
+  padding-top: 15px;
+}
+
+.system-instrument__legend {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  font:
+    10px 'JetBrains Mono',
+    monospace;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.system-instrument__legend > span::before {
+  content: '';
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  margin-right: 8px;
+  background: #80afa2;
+  border-radius: 50%;
+}
+
+.system-instrument__controls {
+  display: flex;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.system-instrument__legend button {
+  min-height: 44px;
+  padding-inline: 6px;
+  color: var(--cream);
+}
+
+.system-instrument__legend button:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+.system-instrument__readout p {
+  min-height: 4.5em;
+  color: rgb(var(--cream-rgb) / 0.65);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+@keyframes system-transit {
+  to {
+    stroke-dashoffset: -100;
+  }
+}
+
+@media (max-width: 639px) {
+  .system-instrument__name {
+    font-size: 18px;
+  }
+  .system-instrument__index {
+    font-size: 12px;
+  }
+  .system-instrument__legend {
+    font-size: 9px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .system-instrument__signal {
+    animation: none;
+  }
+  .system-instrument__focus {
+    transition: none;
+  }
+}

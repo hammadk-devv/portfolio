@@ -1,8 +1,6 @@
 import { person, sections, socials } from '../data/profile';
 import { useLocalTime } from '../hooks/useLocalTime';
-import { scrollToSection } from '../lib/scroll';
-import Monogram from './Monogram';
-import Icon from './Icon';
+import FooterClosing from './FooterClosing';
 
 const Footer = () => {
   const time = useLocalTime(person.timeZone);
@@ -60,21 +58,7 @@ const Footer = () => {
         </div>
       </div>
 
-      <div className="wrap mt-20 flex items-end justify-between gap-6">
-        <Monogram className="w-[min(46vw,560px)] text-ember" label="HK monogram" />
-        <button
-          type="button"
-          onClick={() => scrollToSection('top')}
-          className="group grid h-14 w-14 shrink-0 place-items-center rounded-full border border-cream/25 transition-colors duration-300 hover:bg-cream hover:text-ink"
-          aria-label="Back to top"
-        >
-          <Icon
-            name="up"
-            size={20}
-            className="transition-transform duration-500 ease-out group-hover:-translate-y-1"
-          />
-        </button>
-      </div>
+      <FooterClosing />
       <div className="wrap label mt-10 flex flex-wrap justify-between gap-3 border-t border-cream/15 pt-6 text-cream/45">
         <span>© {new Date().getFullYear()} Hammad Khan</span>
         <span>Designed & engineered in {person.city}</span>

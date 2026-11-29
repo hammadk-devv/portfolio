@@ -63,6 +63,42 @@
   }
 }
 
+/* Native desktop scrollbars; touch overlays and high-contrast themes stay system-owned. */
+@media (hover: hover) and (pointer: fine) and (forced-colors: none) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--ember) var(--ink);
+  }
+
+  /* Chromium/Safari expose thumb states. Reset the standard properties so they
+     do not override these native scrollbar pseudo-elements in newer engines. */
+  @supports selector(::-webkit-scrollbar) {
+    * {
+      scrollbar-width: auto;
+      scrollbar-color: auto;
+    }
+    ::-webkit-scrollbar {
+      width: 10px;
+      height: 10px;
+    }
+    ::-webkit-scrollbar-track,
+    ::-webkit-scrollbar-corner {
+      background: var(--ink);
+    }
+    ::-webkit-scrollbar-thumb {
+      min-height: 40px;
+      border: 2px solid var(--ink);
+      border-radius: 10px;
+      background: var(--ember);
+      background-clip: padding-box;
+    }
+    ::-webkit-scrollbar-thumb:hover,
+    ::-webkit-scrollbar-thumb:active {
+      background-color: var(--ember-hot);
+    }
+  }
+}
+
 @layer components {
   /* Condensed display face: Archivo at its narrowest width axis. */
   .display {

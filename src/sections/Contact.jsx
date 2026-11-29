@@ -1,44 +1,48 @@
-import { useRef, useState } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
-import { EMAILJS_CONFIG } from '../config/emailjs.config';
+import { useEffect, useRef, useState } from 'react';
+import { motion, useReducedMotion } from 'framer-motion';
 import { person, socials } from '../data/profile';
 import { EASE_OUT } from '../lib/motion';
 import SectionHead from '../components/SectionHead';
 import Reveal from '../components/Reveal';
 import Icon from '../components/Icon';
+import ContactDispatch from './ContactDispatch';
+import { deliverNote, EMPTY_NOTE, LIMITS, readNote, validateNote } from './contactForm';
+import './Contact.css';
 
-const LIMITS = { user_name: 80, user_email: 120, title: 120, message: 4000 };
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-
-/** Client-side validation; returns a map of field → message. */
-function validate(data) {
-  const errors = {};
-  if (!data.user_name.trim()) errors.user_name = 'Please add your name.';
-  if (!EMAIL_RE.test(data.user_email.trim())) errors.user_email = 'That email doesn’t look right.';
-  if (data.message.trim().length < 10)
-    errors.message = 'A few more words, please (10+ characters).';
-  return errors;
-}
-
-const Field = ({ name, label, error, as: Tag = 'input', ...rest }) => (
-  <div>
-    <label htmlFor={name} className="label text-ink/70">
+const Field = ({ name, label, index, error, count, as: Tag = 'input', ...rest }) => (
+  <div className="contact-field">
+    <label htmlFor={`contact-${name}`} className="contact-label">
+      <span aria-hidden="true">0{index}</span>
       {label}
+      {rest.required && <span className="sr-only"> (required)</span>}
     </label>
-    <Tag
-      id={name}
-      name={name}
-      maxLength={LIMITS[name]}
-      aria-invalid={error ? true : undefined}
-      aria-describedby={error ? `${name}-error` : undefined}
-      className={`field ${Tag === 'textarea' ? 'min-h-[120px] resize-y' : ''}`}
-      {...rest}
-    />
-    {error && (
-      <p id={`${name}-error`} className="label mt-2 normal-case tracking-normal text-ink">
-        ↳ {error}
-      </p>
-    )}
+    <div className="contact-input-wrap">
+      <Tag
+        id={`contact-${name}`}
+        name={name}
+        maxLength={LIMITS[name]}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={
+          [error && `${name}-error`, name === 'message' && 'message-count']
+            .filter(Boolean)
+            .join(' ') || undefined
+        }
+        className="contact-input"
+        {...rest}
+      />
+    </div>
+    <div className="contact-field-note">
+      {error && (
+        <p id={`${name}-error`} role="alert">
+          ↳ {error}
+        </p>
+      )}
+      {name === 'message' && (
+        <span id="message-count" className="contact-count">
+          {count} / {LIMITS.message}
+        </span>
+      )}
+    </div>
   </div>
 );
 
@@ -47,32 +51,78 @@ const Contact = () => {
   const [status, setStatus] = useState('idle'); // idle | sending | sent | failed
   const [errors, setErrors] = useState({});
   const [copied, setCopied] = useState(false);
+  const [draft, setDraft] = useState(EMPTY_NOTE);
+  const [failure, setFailure] = useState('delivery');
+  const request = useRef(null);
+  const inFlight = useRef(false);
+  const attempted = useRef(false);
+  const alive = useRef(true);
+  const copyTimer = useRef(0);
+  const reduced = useReducedMotion();
+  const invalid = validateNote(draft);
+  const ready = ['user_name', 'user_email', 'message'].map(
+    (key) => Boolean(draft[key]) && !invalid[key]
+  );
+
+  useEffect(() => {
+    alive.current = true;
+    return () => {
+      alive.current = false;
+      request.current?.abort();
+      clearTimeout(copyTimer.current);
+    };
+  }, []);
+
+  const syncNote = (event) => {
+    if (inFlight.current || status === 'sent') return;
+    const name = event.target.name;
+    if (!Object.hasOwn(LIMITS, name)) return;
+    const note = readNote(form.current);
+    setDraft(note);
+    if (attempted.current) setErrors(validateNote(note));
+    else if (errors[name])
+      setErrors((current) => ({ ...current, [name]: validateNote(note)[name] }));
+  };
+
+  const checkField = (event) => {
+    if (inFlight.current || status === 'sent') return;
+    const name = event.target.name;
+    if (!Object.hasOwn(LIMITS, name)) return;
+    const note = readNote(form.current);
+    setDraft(note);
+    setErrors((current) => ({ ...current, [name]: validateNote(note)[name] }));
+  };
 
   const onSubmit = async (e) => {
     e.preventDefault();
-    const data = Object.fromEntries(new FormData(form.current));
-    if (data.company) return; // honeypot: bots fill hidden fields
-    const found = validate(data);
+    if (inFlight.current || status === 'sent') return;
+    if (new FormData(form.current).get('company')) return;
+    const data = readNote(form.current);
+    setDraft(data);
+    attempted.current = true;
+    const found = validateNote(data);
     setErrors(found);
     if (Object.keys(found).length) {
-      form.current.querySelector(`[name="${Object.keys(found)[0]}"]`)?.focus();
+      requestAnimationFrame(() => form.current?.elements.namedItem(Object.keys(found)[0])?.focus());
       return;
     }
     setStatus('sending');
+    inFlight.current = true;
+    const controller = new AbortController();
+    request.current = controller;
+    const timeout = setTimeout(() => controller.abort('timeout'), 20000);
     try {
-      // Loaded on demand: keeps the EmailJS SDK out of the initial bundle.
-      const { default: emailjs } = await import('@emailjs/browser');
-      await emailjs.sendForm(
-        EMAILJS_CONFIG.SERVICE_ID,
-        EMAILJS_CONFIG.TEMPLATE_ID,
-        form.current,
-        EMAILJS_CONFIG.PUBLIC_KEY
-      );
-      setStatus('sent');
-      form.current.reset();
+      await deliverNote(data, controller.signal);
+      if (alive.current) setStatus('sent');
     } catch (err) {
-      console.error('Contact form failed', err);
-      setStatus('failed');
+      if (alive.current) {
+        setFailure(controller.signal.reason === 'timeout' ? 'timeout' : err.message);
+        setStatus('failed');
+      }
+    } finally {
+      clearTimeout(timeout);
+      inFlight.current = false;
+      request.current = null;
     }
   };
 
@@ -80,7 +130,10 @@ const Contact = () => {
     try {
       await navigator.clipboard.writeText(person.email);
       setCopied(true);
-      setTimeout(() => setCopied(false), 1800);
+      clearTimeout(copyTimer.current);
+      copyTimer.current = setTimeout(() => {
+        if (alive.current) setCopied(false);
+      }, 1800);
     } catch {
       window.location.href = `mailto:${person.email}`;
     }
@@ -101,6 +154,7 @@ const Contact = () => {
           <SectionHead n="05" title="Contact" />
           <Reveal
             className="display mt-10 text-[clamp(76px,15vw,260px)] lg:mt-14"
+            lineClassName="contact-headline-line"
             lines={[
               "Let's build",
               <span key="s" className="serif-i text-cream">
@@ -116,7 +170,7 @@ const Contact = () => {
                 what you’re building.
               </p>
               <div className="mt-10">
-                <p className="label text-ink/65">Email</p>
+                <p className="label text-[13px] text-ink">Email</p>
                 <div className="mt-2 flex flex-wrap items-center gap-3">
                   <a
                     href={`mailto:${person.email}`}
@@ -127,7 +181,7 @@ const Contact = () => {
                   <button
                     type="button"
                     onClick={copyEmail}
-                    className="label inline-flex items-center gap-2 rounded-full border border-ink/30 px-3 py-1.5 transition-colors hover:bg-ink hover:text-cream"
+                    className="contact-copy label inline-flex items-center gap-2 rounded-full border border-ink/40 px-4 py-2 transition-colors hover:bg-ink hover:text-cream"
                   >
                     <Icon name={copied ? 'check' : 'copy'} size={13} />
                     <span aria-live="polite">{copied ? 'Copied' : 'Copy'}</span>
@@ -135,7 +189,7 @@ const Contact = () => {
                 </div>
               </div>
               <div className="mt-6">
-                <p className="label text-ink/65">Phone</p>
+                <p className="label text-[13px] text-ink">Phone</p>
                 <a
                   href={`tel:${person.phone.replace(/\s/g, '')}`}
                   className="ul mt-2 inline-block text-xl font-semibold tracking-tight"
@@ -164,40 +218,71 @@ const Contact = () => {
                     </li>
                   ))}
               </ul>
+              <ContactDispatch ready={ready} status={status} />
             </div>
 
             <form
               ref={form}
               onSubmit={onSubmit}
+              onInput={syncNote}
+              onBlur={checkField}
+              onFocus={syncNote}
               noValidate
-              className="grid gap-8 lg:col-span-6 lg:col-start-7"
+              aria-labelledby="contact-note-title"
+              aria-busy={status === 'sending'}
+              className="contact-fields lg:col-span-6 lg:col-start-7"
             >
-              <div className="grid gap-8 sm:grid-cols-2">
-                <Field
-                  name="user_name"
-                  label="Name"
-                  autoComplete="name"
-                  required
-                  error={errors.user_name}
-                />
-                <Field
-                  name="user_email"
-                  label="Email"
-                  type="email"
-                  autoComplete="email"
-                  required
-                  error={errors.user_email}
-                />
+              <div className="contact-form-heading">
+                <h3 id="contact-note-title">Your note</h3>
+                <span className="label">01 — 04 / Correspondence</span>
               </div>
-              <Field name="title" label="Subject (optional)" />
-              <Field
-                name="message"
-                label="Message"
-                as="textarea"
-                rows={4}
-                required
-                error={errors.message}
-              />
+              <fieldset disabled={status === 'sending' || status === 'sent'}>
+                <legend className="sr-only">
+                  Your note. Name, email and message are required.
+                </legend>
+                <div className="contact-field-pair">
+                  <Field
+                    name="user_name"
+                    label="Name"
+                    index={1}
+                    autoComplete="name"
+                    placeholder="Your name"
+                    required
+                    error={errors.user_name}
+                  />
+                  <Field
+                    name="user_email"
+                    label="Email"
+                    index={2}
+                    type="email"
+                    autoComplete="email"
+                    inputMode="email"
+                    autoCapitalize="none"
+                    spellCheck={false}
+                    placeholder="you@example.com"
+                    required
+                    error={errors.user_email}
+                  />
+                </div>
+                <Field
+                  name="title"
+                  label="Subject (optional)"
+                  index={3}
+                  error={errors.title}
+                  placeholder="What’s on your mind?"
+                />
+                <Field
+                  name="message"
+                  label="Message"
+                  index={4}
+                  as="textarea"
+                  count={draft.message.length}
+                  placeholder="Tell me what you’re building…"
+                  rows={4}
+                  required
+                  error={errors.message}
+                />
+              </fieldset>
               {/* Honeypot — hidden from people and assistive tech. */}
               <input
                 type="text"
@@ -208,41 +293,70 @@ const Contact = () => {
                 aria-hidden="true"
               />
 
-              <div className="flex flex-wrap items-center gap-6">
+              <div className="contact-send-actions">
                 <button
                   type="submit"
-                  disabled={status === 'sending'}
-                  className="pill pill-ink group disabled:opacity-60"
+                  disabled={status === 'sending' || status === 'sent'}
+                  className="contact-submit"
                   data-cursor="Send"
                 >
-                  {status === 'sending' ? 'Sending…' : 'Send message'}
-                  <Icon
-                    name="arrow"
-                    size={14}
-                    className="transition-transform duration-500 group-hover:rotate-45"
-                  />
+                  <span>
+                    {status === 'sending'
+                      ? 'Sending…'
+                      : status === 'sent'
+                        ? 'Message sent'
+                        : 'Send message'}
+                  </span>
+                  <Icon name={status === 'sent' ? 'check' : 'arrow'} size={14} />
                 </button>
-                <div aria-live="polite" className="min-h-[1.5em]">
-                  <AnimatePresence mode="wait">
-                    {(status === 'sent' || status === 'failed') && (
-                      <motion.p
-                        key={status}
-                        initial={{ opacity: 0, y: 8 }}
-                        animate={{
-                          opacity: 1,
-                          y: 0,
-                          transition: { ease: EASE_OUT, duration: 0.5 },
-                        }}
-                        exit={{ opacity: 0 }}
-                        className="font-medium"
-                      >
-                        {status === 'sent'
-                          ? 'Thanks — message received. I’ll reply soon.'
-                          : `Couldn’t send. Please email ${person.email} directly.`}
-                      </motion.p>
+                {status === 'sent' && (
+                  <button
+                    type="button"
+                    className="contact-another"
+                    onClick={() => {
+                      form.current.reset();
+                      setDraft(EMPTY_NOTE);
+                      setErrors({});
+                      attempted.current = false;
+                      setStatus('idle');
+                      requestAnimationFrame(() =>
+                        form.current?.elements.namedItem('user_name')?.focus()
+                      );
+                    }}
+                  >
+                    Write another note
+                  </button>
+                )}
+              </div>
+              <div aria-live="polite" aria-atomic="true" className="contact-status">
+                {status === 'sending' && <p>Sending your note. Please keep this page open.</p>}
+                {(status === 'sent' || status === 'failed') && (
+                  <motion.p
+                    key={status}
+                    initial={reduced ? false : { opacity: 0, y: 5 }}
+                    animate={{
+                      opacity: 1,
+                      y: 0,
+                      transition: { ease: EASE_OUT, duration: reduced ? 0 : 0.35 },
+                    }}
+                    className="font-medium"
+                  >
+                    {status === 'sent' ? (
+                      'Thanks — message received. I’ll reply soon.'
+                    ) : (
+                      <>
+                        {failure === 'timeout'
+                          ? 'Delivery could not be confirmed. '
+                          : failure === 'rate-limit'
+                            ? 'Too many attempts. Please wait a moment before retrying. '
+                            : 'Couldn’t send. '}
+                        Your note is kept here. Please email{' '}
+                        <a href={`mailto:${person.email}`}>{person.email}</a> directly, or try
+                        again.
+                      </>
                     )}
-                  </AnimatePresence>
-                </div>
+                  </motion.p>
+                )}
               </div>
             </form>
           </div>

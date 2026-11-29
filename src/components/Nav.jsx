@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { person, sections, socials } from '../data/profile';
 import { scrollToSection } from '../lib/scroll';
 import { EASE_INOUT, EASE_OUT } from '../lib/motion';
 import { useLocalTime } from '../hooks/useLocalTime';
+import { DESKTOP } from '../hooks/useMedia';
 import Monogram from './Monogram';
 import RollText from './RollText';
 
@@ -34,6 +35,7 @@ const Nav = () => {
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
   const [compact, setCompact] = useState(false);
+  const reduced = useReducedMotion();
   const menuRef = useRef(null);
   const toggleRef = useRef(null);
   const time = useLocalTime(person.timeZone);
@@ -70,10 +72,16 @@ const Nav = () => {
       }
     };
     window.addEventListener('keydown', onKey);
+    const desktop = window.matchMedia(DESKTOP);
+    const onViewport = (event) => {
+      if (event.matches) setOpen(false);
+    };
+    desktop.addEventListener('change', onViewport);
     return () => {
       document.documentElement.style.overflow = '';
       window.removeEventListener('keydown', onKey);
-      toggle?.focus();
+      desktop.removeEventListener('change', onViewport);
+      if (toggle?.getClientRects().length) toggle.focus();
     };
   }, [open]);
 
@@ -92,23 +100,23 @@ const Nav = () => {
 
   return (
     <>
-      <header className="pointer-events-none fixed inset-x-0 top-0 z-[60] flex items-start justify-between p-[calc(var(--frame)+12px)] lg:px-[calc(var(--frame)+28px)]">
+      <header className="pointer-events-none fixed inset-x-0 top-0 z-[60] flex items-center justify-between p-[calc(var(--frame)+12px)] lg:px-[calc(var(--frame)+28px)]">
         <a
           href="/"
           onClick={go('top')}
           aria-label="Hammad Khan — home"
-          className={`pointer-events-auto flex h-12 items-center rounded-full px-3 transition-colors duration-500 ${
+          className={`pointer-events-auto flex h-14 items-center rounded-full px-3 transition-colors duration-500 lg:h-16 ${
             overHero ? 'text-cream' : 'bg-ink text-cream'
           }`}
           data-cursor="Top"
         >
-          <Monogram className="w-[58px]" />
+          <Monogram className="w-[76px] lg:w-[88px]" />
         </a>
 
         {/* Desktop links: sit on the cream panel in the hero, then collapse into an ink pill. */}
         <nav
           aria-label="Primary"
-          className={`pointer-events-auto hidden items-center gap-1 rounded-full p-1.5 transition-colors duration-500 lg:flex ${
+          className={`pointer-events-auto hidden items-center gap-1.5 rounded-full p-1.5 transition-colors duration-500 lg:flex ${
             overHero ? 'bg-cream text-ink' : 'bg-ink text-cream'
           }`}
         >
@@ -118,7 +126,7 @@ const Nav = () => {
               href={`/#${s.id}`}
               onClick={go(s.id)}
               aria-current={active === s.id ? 'location' : undefined}
-              className="roll-host label relative rounded-full px-4 py-2.5"
+              className="roll-host label relative inline-flex min-h-[52px] items-center justify-center rounded-full px-[18px] py-3 text-[15px] leading-5 tracking-[0.08em] xl:text-[16px]"
             >
               <RollText>{s.label}</RollText>
               <span
@@ -131,7 +139,7 @@ const Nav = () => {
           <a
             href={person.resume}
             download
-            className="roll-host label ml-1 rounded-full bg-ember px-4 py-2.5 text-ink"
+            className="roll-host label ml-1 inline-flex min-h-[52px] items-center justify-center rounded-full bg-ember px-6 py-3 text-[15px] font-medium leading-5 tracking-[0.08em] text-ink xl:text-[16px]"
           >
             <RollText>Résumé ↓</RollText>
           </a>
@@ -144,13 +152,13 @@ const Nav = () => {
           aria-expanded={open}
           aria-controls="site-menu"
           aria-label={open ? 'Close menu' : 'Open menu'}
-          className="pointer-events-auto relative z-[2] grid h-12 w-12 place-items-center rounded-full bg-ink text-cream lg:hidden"
+          className="pointer-events-auto relative z-[2] grid h-14 w-14 place-items-center rounded-full bg-ink text-cream lg:hidden"
         >
           <span
-            className={`absolute h-px w-5 bg-current transition-transform duration-500 ease-out ${open ? 'rotate-45' : '-translate-y-[4px]'}`}
+            className={`absolute h-px w-[22px] bg-current transition-transform duration-500 ease-out ${open ? 'rotate-45' : '-translate-y-[4px]'}`}
           />
           <span
-            className={`absolute h-px w-5 bg-current transition-transform duration-500 ease-out ${open ? '-rotate-45' : 'translate-y-[4px]'}`}
+            className={`absolute h-px w-[22px] bg-current transition-transform duration-500 ease-out ${open ? '-rotate-45' : 'translate-y-[4px]'}`}
           />
         </button>
       </header>
@@ -163,15 +171,15 @@ const Nav = () => {
             role="dialog"
             aria-modal="true"
             aria-label="Site menu"
-            className="fixed inset-0 z-[55] flex flex-col justify-between bg-ember px-[var(--gutter)] pb-8 pt-28 text-ink lg:hidden"
-            initial={{ clipPath: 'circle(0% at calc(100% - 44px) 44px)' }}
+            className="fixed inset-0 z-[55] flex flex-col justify-between gap-8 overflow-y-auto overscroll-contain bg-ember px-[var(--gutter)] pb-8 pt-28 text-ink lg:hidden"
+            initial={reduced ? false : { clipPath: 'circle(0% at calc(100% - 44px) 44px)' }}
             animate={{
               clipPath: 'circle(150% at calc(100% - 44px) 44px)',
-              transition: { duration: 0.8, ease: EASE_INOUT },
+              transition: { duration: reduced ? 0 : 0.8, ease: EASE_INOUT },
             }}
             exit={{
               clipPath: 'circle(0% at calc(100% - 44px) 44px)',
-              transition: { duration: 0.6, ease: EASE_INOUT },
+              transition: { duration: reduced ? 0 : 0.6, ease: EASE_INOUT },
             }}
           >
             <nav aria-label="Menu">
@@ -181,11 +189,15 @@ const Nav = () => {
                     <motion.a
                       href={`/#${s.id}`}
                       onClick={go(s.id)}
-                      className="display flex items-baseline justify-between py-2 text-[clamp(56px,17vw,120px)]"
-                      initial={{ y: '100%' }}
+                      className="display flex items-baseline justify-between py-2 text-[clamp(48px,min(17.5vw,12svh),124px)]"
+                      initial={reduced ? false : { y: '100%' }}
                       animate={{
                         y: '0%',
-                        transition: { delay: 0.25 + i * 0.06, duration: 0.8, ease: EASE_OUT },
+                        transition: {
+                          delay: reduced ? 0 : 0.25 + i * 0.06,
+                          duration: reduced ? 0 : 0.8,
+                          ease: EASE_OUT,
+                        },
                       }}
                     >
                       {s.label}
@@ -205,12 +217,16 @@ const Nav = () => {
                     href={s.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="ul"
+                    className="ul inline-flex min-h-[44px] items-center text-[14px]"
                   >
                     {s.label}
                   </a>
                 ))}
-                <a href={person.resume} download className="ul">
+                <a
+                  href={person.resume}
+                  download
+                  className="ul inline-flex min-h-[44px] items-center text-[14px]"
+                >
                   Résumé
                 </a>
               </div>
