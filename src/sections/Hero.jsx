@@ -218,10 +218,18 @@ const Hero = () => {
           >
             <p className="label text-ink/50">Currently</p>
             <p className="mt-2 font-serif text-[26px] leading-[1.05]">
-              Building <span className="italic">{person.company}</span>
+              Building{' '}
+              <a
+                href={person.companyUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="ul italic"
+              >
+                {person.company}
+              </a>
             </p>
             <div className="label mt-4 flex justify-between border-t border-ink/10 pt-3 text-ink/60">
-              <span>Rawalpindi</span>
+              <span>{person.city}</span>
               <time>{time} PKT</time>
             </div>
           </motion.div>
@@ -250,7 +258,7 @@ const Hero = () => {
             custom={1}
             className="label text-ink"
           >
-            Hammad Khan — Software Engineer
+            Hammad Khan — {person.title}
           </motion.p>
 
           <motion.div style={{ y: wordY, x: desktop ? wordX : 0 }} className="mt-4 lg:mt-0">

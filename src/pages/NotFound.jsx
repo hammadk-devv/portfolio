@@ -5,7 +5,7 @@ const NotFound = () => {
   useEffect(() => {
     document.title = 'Not found — Hammad Khan';
     return () => {
-      document.title = 'Hammad Khan — Full-Stack, Backend & AI Systems Engineer';
+      document.title = 'Hammad Khan — Full-Stack / Backend Software Engineer · AI Systems';
     };
   }, []);
 

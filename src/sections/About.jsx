@@ -1,20 +1,10 @@
 import { useRef } from 'react';
 import { motion, useMotionValueEvent, useScroll, useTransform } from 'framer-motion';
-import { facts, person } from '../data/profile';
+import { facts, manifesto } from '../data/profile';
 import SectionHead from '../components/SectionHead';
 import Monogram from '../components/Monogram';
 
-// Manifesto, as segments; `em` segments are set in the italic serif.
-const MANIFESTO = [
-  { t: "I'm Hammad, a software engineer who works on the parts of a product people" },
-  { t: 'rarely see', em: true },
-  {
-    t: '— the API contracts, the data models, the pipelines that turn a trained model into a tool someone actually uses. I founded',
-  },
-  { t: person.company, em: true },
-  { t: 'to do that work properly, for teams that care how their software is built.' },
-];
-const WORDS = MANIFESTO.flatMap((seg) => seg.t.split(' ').map((w) => ({ w, em: seg.em })));
+const WORDS = manifesto.flatMap((seg) => seg.t.split(' ').map((w) => ({ w, em: seg.em })));
 
 const About = () => {
   const para = useRef(null);
@@ -41,7 +31,7 @@ const About = () => {
           <div className="mt-12 grid gap-14 lg:mt-20 lg:grid-cols-12">
             <p
               ref={para}
-              className="text-[clamp(28px,4.4vw,64px)] font-medium leading-[1.06] tracking-[-0.02em] lg:col-span-9"
+              className="text-[clamp(26px,3.6vw,56px)] font-medium leading-[1.06] tracking-[-0.02em] lg:col-span-9"
               style={{ '--n': WORDS.length }}
             >
               {WORDS.map(({ w, em }, i) => (
@@ -65,7 +55,15 @@ const About = () => {
                 {facts.map((f) => (
                   <div key={f.k} className="grid grid-cols-[96px_1fr] gap-3 py-3.5">
                     <dt className="label pt-0.5 text-ink/50">{f.k}</dt>
-                    <dd className="text-[15px] leading-snug">{f.v}</dd>
+                    <dd className="text-[15px] leading-snug">
+                      {f.url ? (
+                        <a href={f.url} target="_blank" rel="noopener noreferrer" className="ul">
+                          {f.v} ↗
+                        </a>
+                      ) : (
+                        f.v
+                      )}
+                    </dd>
                   </div>
                 ))}
               </dl>

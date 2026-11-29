@@ -215,7 +215,7 @@ const Nav = () => {
                 </a>
               </div>
               <span>
-                Rawalpindi <time>{time}</time>
+                {person.city} <time>{time}</time>
               </span>
             </div>
           </motion.div>

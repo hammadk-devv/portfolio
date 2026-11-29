@@ -12,7 +12,11 @@ const Footer = () => {
         <div className="md:col-span-5">
           <p className="label text-cream/45">Hammad Khan</p>
           <p className="mt-4 max-w-sm text-xl leading-snug text-cream/80">
-            Full-stack, backend & AI systems engineer. Founder of {person.company}.
+            {person.title} — AI systems. Founder of{' '}
+            <a href={person.companyUrl} target="_blank" rel="noopener noreferrer" className="ul">
+              {person.company}
+            </a>
+            .
           </p>
         </div>
         <nav aria-label="Footer" className="md:col-span-3">
@@ -73,7 +77,7 @@ const Footer = () => {
       </div>
       <div className="wrap label mt-10 flex flex-wrap justify-between gap-3 border-t border-cream/15 pt-6 text-cream/45">
         <span>© {new Date().getFullYear()} Hammad Khan</span>
-        <span>Designed & engineered in Rawalpindi</span>
+        <span>Designed & engineered in {person.city}</span>
       </div>
     </footer>
   );

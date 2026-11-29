@@ -134,6 +134,15 @@ const Contact = () => {
                   </button>
                 </div>
               </div>
+              <div className="mt-6">
+                <p className="label text-ink/65">Phone</p>
+                <a
+                  href={`tel:${person.phone.replace(/\s/g, '')}`}
+                  className="ul mt-2 inline-block text-xl font-semibold tracking-tight"
+                >
+                  {person.phone}
+                </a>
+              </div>
               <ul className="mt-10 flex flex-wrap gap-3">
                 {socials
                   .filter((s) => s.id !== 'email')

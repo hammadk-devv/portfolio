@@ -8,11 +8,11 @@ const NODES = {
   ui: { x: 260, y: 48, label: 'Client UI' },
   auth: { x: 92, y: 150, label: 'Auth' },
   api: { x: 260, y: 150, label: 'REST API' },
-  db: { x: 428, y: 252, label: 'Database' },
+  db: { x: 428, y: 252, label: 'PostgreSQL' },
   svc: { x: 260, y: 252, label: 'Services' },
-  llm: { x: 92, y: 354, label: 'LLM Router' },
-  cv: { x: 260, y: 354, label: 'Vision Model' },
-  vec: { x: 92, y: 444, label: 'Vector Store' },
+  llm: { x: 92, y: 354, label: 'LLM Providers' },
+  pay: { x: 428, y: 354, label: 'Stripe Hooks' },
+  rag: { x: 92, y: 444, label: 'BM25 / RAG' },
 };
 const EDGES = [
   ['ui', 'api'],
@@ -20,8 +20,8 @@ const EDGES = [
   ['api', 'svc'],
   ['svc', 'db'],
   ['svc', 'llm'],
-  ['svc', 'cv'],
-  ['llm', 'vec'],
+  ['svc', 'pay'],
+  ['llm', 'rag'],
 ];
 const W = 124;
 const H = 40;
