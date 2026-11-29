@@ -1,24 +1,23 @@
-import { Routes, Route } from 'react-router-dom';
-import { ThemeProvider } from './hooks/ThemeProvider';
+import { Route, Routes } from 'react-router-dom';
 import Layout from './components/Layout';
-import Home from './components/Home';
-import Projects from './components/Projects';
-import Contact from './components/Contact';
-import Tools from './components/Tools';
+import Home from './pages/Home';
+import NotFound from './pages/NotFound';
 
-const App = () => {
-  return (
-    <ThemeProvider>
-      <Routes>
-        <Route path="/" element={<Layout />}>
-          <Route index element={<Home />} />
-          <Route path="projects" element={<Projects />} />
-          <Route path="contact" element={<Contact />} />
-          <Route path="tools" element={<Tools />} />
-        </Route>
-      </Routes>
-    </ThemeProvider>
-  );
-};
+/**
+ * The site is one continuous story. Legacy routes (/projects, /contact,
+ * /tools) still resolve and land on their matching chapter.
+ */
+const App = () => (
+  <Routes>
+    <Route element={<Layout />}>
+      <Route index element={<Home />} />
+      <Route path="projects" element={<Home section="work" />} />
+      <Route path="work" element={<Home section="work" />} />
+      <Route path="tools" element={<Home section="stack" />} />
+      <Route path="contact" element={<Home section="contact" />} />
+      <Route path="*" element={<NotFound />} />
+    </Route>
+  </Routes>
+);
 
 export default App;
