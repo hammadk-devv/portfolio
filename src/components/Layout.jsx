@@ -1,51 +1,33 @@
-// src/components/Layout.jsx
-import React, { Suspense, lazy, useEffect } from 'react';
-import { Outlet, useLocation } from 'react-router-dom';
+import { useCallback, useState } from 'react';
+import { Outlet } from 'react-router-dom';
 import { AnimatePresence } from 'framer-motion';
-import Navbar from './Navbar';
+import { IntroContext } from '../hooks/useIntro';
+import { shouldShowPreloader } from '../lib/intro';
+import Preloader from './Preloader';
+import Nav from './Nav';
+import Cursor from './Cursor';
 import Footer from './Footer';
-import PageTransition from './PageTransition';
 
-// Lazy-load Jarvis – pure 2D SVG, no WebGL, loads instantly after main bundle
-const Jarvis = lazy(() => import('./Jarvis/Jarvis'));
-
-/**
- * ScrollToTop – restores scroll position on route change
- */
-const ScrollToTop = () => {
-  const { pathname } = useLocation();
-  useEffect(() => {
-    window.scrollTo({ top: 0, behavior: 'instant' });
-  }, [pathname]);
-  return null;
-};
-
-/**
- * Layout component - Wraps all pages with Navbar, Footer, and page transitions.
- * Jarvis is injected here once so it appears on every route
- * without modifying any individual page component.
- * @returns {JSX.Element} Page layout with navigation and footer
- */
 const Layout = () => {
-  const location = useLocation();
+  const [loading, setLoading] = useState(shouldShowPreloader);
+  const finish = useCallback(() => setLoading(false), []);
 
   return (
-    <div className="flex flex-col min-h-screen bg-ivory-50 dark:bg-ivory-900 transition-colors duration-300">
-      <ScrollToTop />
-      <Navbar />
-      <main className="flex-grow">
-        <AnimatePresence mode="wait">
-          <PageTransition key={location.pathname}>
-            <Outlet />
-          </PageTransition>
-        </AnimatePresence>
+    <IntroContext.Provider value={!loading}>
+      <a
+        href="#main"
+        className="label fixed left-4 top-4 z-[100] -translate-y-24 rounded-full bg-cream px-4 py-2 text-ink focus:translate-y-0"
+      >
+        Skip to content
+      </a>
+      <AnimatePresence>{loading && <Preloader key="preloader" onDone={finish} />}</AnimatePresence>
+      <Nav />
+      <main id="main" tabIndex={-1} className="outline-none">
+        <Outlet />
       </main>
       <Footer />
-      {/* Jarvis floats above all content via fixed positioning */}
-      <Suspense fallback={null}>
-        <Jarvis />
-      </Suspense>
-    </div>
+      <Cursor />
+    </IntroContext.Provider>
   );
 };
 

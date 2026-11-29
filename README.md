@@ -2,7 +2,7 @@
 
 A modern, responsive, and production-ready portfolio showcasing my work as a Software Engineering student with a focus on Full-Stack Development, AI, and modern web technologies.
 
-> Built with React, Vite, Tailwind CSS, Framer Motion, Three.js, and EmailJS.
+> Built with React, Vite, Tailwind CSS, Framer Motion and EmailJS.
 
 ---
 
@@ -12,109 +12,39 @@ A modern, responsive, and production-ready portfolio showcasing my work as a Sof
 
 ---
 
-## Screenshots
+## Design
 
-### Hero Section
+**Ember Press** — the halftone print language of the illustrated portrait, set against an
+engineer's spec sheet. Burnt-orange, ink and cream; Archivo (condensed width axis) for display,
+Instrument Serif italics for voice, JetBrains Mono for annotations.
 
-![Hero](./screenshots/hero.png)
+Chapters: Hero spread → velocity tapes → scroll-scrubbed manifesto → Stack (live architecture
+map) → pinned horizontal Work reel → career Log → Contact.
 
-### Projects
+## Tech
 
-![Projects](./screenshots/projects.png)
+React 18 · Vite · Tailwind CSS · Framer Motion · React Router · EmailJS (loaded on demand)
 
-### Skills & Technologies
+## Engineering notes
 
-![Skills](./screenshots/tools.png)
+- No WebGL or icon libraries: covers and diagrams are inline SVG; ~117 KB gzipped JS.
+- Portrait served as responsive AVIF/WebP and preloaded as the LCP image.
+- Monogram is a single alpha mask recoloured with CSS (`.monogram`).
+- All content lives in `src/data/profile.js`.
+- `prefers-reduced-motion` disables the preloader, parallax, pinning and loops.
+- Legacy routes `/projects`, `/work`, `/tools`, `/contact` land on their sections.
 
-### Contact
-
-![Contact](./screenshots/contact.png)
-
----
-
-# Features
-
-- Modern responsive UI
-- Interactive 3D Hero using Three.js
-- Smooth animations with Framer Motion
-- Light/Dark theme
-- Responsive design for desktop, tablet, and mobile
-- AI-inspired Jarvis assistant
-- Resume download
-- Project showcase with live demos
-- Technology stack showcase
-- Contact form powered by EmailJS
-- Performance optimized
-- Lazy loading and code splitting
-- Production-ready architecture
-
----
-
-# Tech Stack
-
-### Frontend
-
-- React 18
-- Vite
-- React Router
-- Tailwind CSS
-- Framer Motion
-- Three.js
-- React Three Fiber
-- Drei
-
-### Services
-
-- EmailJS
-
-### Development Tools
-
-- ESLint
-- Prettier
-- Git
-- GitHub
-- Vercel
-
----
-
-# Performance Optimizations
-
-- Lazy loading for heavy components
-- Manual chunk splitting
-- Optimized Three.js rendering
-- Geometry and material reuse
-- Responsive image loading
-- Code splitting
-- Tree shaking
-- Optimized bundle generation
-- Smooth 60 FPS animations
-- Production build optimization
-
----
-
-# Project Structure
+## Structure
 
 ```text
-portfolio/
-│
-├── public/
-├── src/
-│   ├── assets/
-│   ├── components/
-│   │   ├── Jarvis/
-│   │   ├── Hero.jsx
-│   │   ├── Projects.jsx
-│   │   ├── Contact.jsx
-│   │   └── ...
-│   ├── constants/
-│   ├── hooks/
-│   ├── config/
-│   ├── App.jsx
-│   └── main.jsx
-│
-├── package.json
-├── vite.config.js
-└── README.md
+src/
+  components/   shell: Nav, Preloader, Cursor, Footer, primitives
+  sections/     Hero, Tapes, About, Stack, Work, Log, Contact (+ SVG art)
+  pages/        Home, NotFound
+  data/         profile.js — single source of content
+  hooks/ lib/   media queries, clock, motion tokens, scroll helpers
+brand/          original portrait and monogram sources
+public/img/     generated, optimised derivatives
 ```
 
 ---

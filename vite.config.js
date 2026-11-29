@@ -1,29 +1,21 @@
-// vite.config.js
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 
-// https://vitejs.dev/config/
 export default defineConfig({
   plugins: [react()],
-  resolve: {
-    alias: {
-      '@': '/src',
-    },
-  },
-  server: {
-    port: 3000,
-    open: true,
-  },
+  // Ignore build output so a concurrent build can't crash the dev watcher on Windows.
+  server: { port: 3000, watch: { ignored: ['**/dist/**'] } },
+  preview: { port: 4173 },
   build: {
+    target: 'es2020',
+    cssCodeSplit: false,
     rollupOptions: {
       output: {
         manualChunks: {
-          vendor: ['react', 'react-dom', 'react-router-dom'],
-          three: ['three', '@react-three/fiber', '@react-three/drei'],
-          animation: ['framer-motion'],
+          react: ['react', 'react-dom', 'react-router-dom'],
+          motion: ['framer-motion'],
         },
       },
     },
-    chunkSizeWarningLimit: 1000,
   },
 });
