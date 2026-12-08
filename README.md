@@ -157,7 +157,7 @@ LinkedIn: https://www.linkedin.com/in/hammad-khan-a8229a352
 
 Portfolio: https://hammaddkportfolio.vercel.app
 
-Email: hammadrx8@gmail.com
+Email: hammadrx8@gmail.com, hammad@strauxtechnologies.com
 
 ---
 
