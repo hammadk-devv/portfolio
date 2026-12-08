@@ -6,7 +6,6 @@ import NotFound from './pages/NotFound';
 /**
  * The site is one continuous story. Legacy routes (/projects, /contact,
  * /tools) still resolve and land on their matching chapter.
- * Clear routes.
  */
 const App = () => (
   <Routes>
